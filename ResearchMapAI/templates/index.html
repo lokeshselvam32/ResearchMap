@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Chat with ResearchMap AI or search scholarly literature and build a research map.">
+  <title>ResearchMap AI | Chat and Literature Mapping</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="ResearchMap AI home">
+      <span>ResearchMap <span class="brand-ai">AI</span></span>
+    </a>
+    <span class="topbar-note">AI chat and literature mapping</span>
+  </header>
+
+  <main>
+    <div id="chat-feed" class="chat-feed">
+      <section id="welcome" class="welcome">
+        <div class="assistant-avatar" aria-hidden="true">✦</div>
+        <div class="welcome-copy">
+          <p class="eyebrow">RESEARCHMAP AI</p>
+          <h1>What can I help with?</h1>
+          <p class="hero-copy">Chat with me about everyday questions, or search scholarly papers and build a literature map.</p>
+          <div class="topic-chips" aria-label="Example research topics">
+            <button type="button" class="topic-chip" data-action="chat">What can you do?</button>
+            <button type="button" class="topic-chip" data-action="research">Climate change adaptation</button>
+            <button type="button" class="topic-chip" data-action="research">AI in education</button>
+            <button type="button" class="topic-chip" data-action="research">Ancient Tamil trade</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="conversation" class="conversation hidden" aria-live="polite"></section>
+
+      <section id="workspace" class="workspace hidden" aria-live="polite">
+        <div class="user-turn">
+          <div class="user-bubble"><p id="results-title">Search results</p></div>
+          <span class="user-avatar" aria-label="You">Y</span>
+        </div>
+        <div class="assistant-turn">
+          <div class="assistant-avatar" aria-hidden="true">✦</div>
+          <div class="assistant-content">
+            <div class="results-heading">
+              <div>
+                <p class="eyebrow">RELATED LITERATURE</p>
+                <p id="results-meta" class="muted"></p>
+              </div>
+              <button id="analyze-button" class="button-primary" type="button" disabled>Map selected research <span aria-hidden="true">✦</span></button>
+            </div>
+            <p id="status" class="status hidden" role="status"></p>
+            <div class="results-layout">
+              <div class="results-column">
+                <div id="paper-list" class="paper-list"></div>
+                <nav id="pagination" class="pagination hidden" aria-label="Search result pages">
+                  <button id="previous-page" class="button-secondary" type="button">Previous</button>
+                  <span id="page-indicator" class="muted" aria-live="polite"></span>
+                  <button id="next-page" class="button-secondary" type="button">Next</button>
+                </nav>
+              </div>
+              <aside class="selection-note">
+                <span class="note-icon">✦</span>
+                <h3>Build your literature map</h3>
+                <p>Select papers to explore. I’ll organize themes, summarize the collection, and highlight possible research gaps.</p>
+                <p class="note-small">Selection is kept across pages. Choose up to 50 papers for each analysis.</p>
+                <p class="note-small">The downloadable review targets about 30 pages when the source evidence supports that depth.</p>
+                <p class="note-small">AI-generated insights are starting points, not substitutes for reviewing the original research.</p>
+              </aside>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="analysis" class="analysis hidden" aria-live="polite">
+        <div class="assistant-turn">
+          <div class="assistant-avatar" aria-hidden="true">✦</div>
+          <div class="assistant-content">
+            <div class="analysis-heading">
+              <div>
+                <p class="eyebrow">LITERATURE MAP</p>
+                <h2>Your research synthesis</h2>
+                <p class="muted">Generated from selected papers. Check claims against their sources.</p>
+                <p id="provider-status" class="muted"></p>
+              </div>
+              <button id="pdf-button" type="button" class="button-secondary">↓ Download full report</button>
+            </div>
+            <div class="analysis-grid">
+              <article class="panel overview-panel">
+                <div class="panel-label"><span class="label-dot"></span> RESEARCH OVERVIEW</div>
+                <p id="overview"></p>
+              </article>
+              <article class="panel">
+                <div class="panel-label"><span class="label-dot gold"></span> LITERATURE THEMES</div>
+                <div id="categories" class="categories"></div>
+              </article>
+              <article class="panel">
+                <div class="panel-label"><span class="label-dot blue"></span> RESEARCH TIMELINE</div>
+                <div id="timeline" class="timeline"></div>
+              </article>
+              <article class="panel">
+                <div class="panel-label"><span class="label-dot coral"></span> POTENTIAL RESEARCH GAPS</div>
+                <ul id="gaps" class="gap-list"></ul>
+              </article>
+              <article class="panel comparison-panel">
+                <div class="panel-label"><span class="label-dot"></span> COMPARATIVE PERSPECTIVE</div>
+                <p id="comparison"></p>
+              </article>
+              <article id="groq-comparison-panel" class="panel comparison-panel hidden">
+                <div class="panel-label"><span class="label-dot blue"></span> GEMINI + GROQ CROSS-CHECK</div>
+                <h3>Shared findings</h3>
+                <p id="groq-agreement"></p>
+                <h3>Differences and disagreements</h3>
+                <ul id="groq-differences" class="gap-list"></ul>
+                <h3>Verification notes</h3>
+                <ul id="groq-verification" class="gap-list"></ul>
+                <h3>Five-year outlook</h3>
+                <p id="groq-five-year-outlook"></p>
+                <p><strong>Outlook basis:</strong> <span id="groq-outlook-basis"></span></p>
+                <p id="groq-forecast-confidence" class="muted"></p>
+              </article>
+              <article id="openrouter-comparison-panel" class="panel comparison-panel hidden">
+                <div class="panel-label"><span class="label-dot coral"></span> THREE-MODEL CONSENSUS</div>
+                <h3>Shared findings</h3>
+                <p id="openrouter-agreement"></p>
+                <h3>Differences and disagreements</h3>
+                <ul id="openrouter-differences" class="gap-list"></ul>
+                <h3>Verification notes</h3>
+                <ul id="openrouter-verification" class="gap-list"></ul>
+                <h3>Five-year outlook</h3>
+                <p id="openrouter-five-year-outlook"></p>
+                <p><strong>Outlook basis:</strong> <span id="openrouter-outlook-basis"></span></p>
+                <p id="openrouter-forecast-confidence" class="muted"></p>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="composer-dock">
+      <form id="search-form" class="search-form">
+        <label class="sr-only" for="topic">Message ResearchMap AI</label>
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <input id="topic" name="message" maxlength="4000" placeholder="Message ResearchMap AI…" required>
+        <button id="send-button" type="submit" aria-label="Send message">Send <span aria-hidden="true">↑</span></button>
+        <button id="research-button" class="button-secondary" type="button" aria-label="Search scholarly literature">Map research <span aria-hidden="true">⌕</span></button>
+      </form>
+      <p class="search-hint">Send a message to chat, or choose Map research to search scholarly papers · Up to 100 results</p>
+    </div>
+  </main>
+
+  <footer>
+    <span>ResearchMap AI</span>
+    <span>Research discovery for the past, powered by responsible AI</span>
+  </footer>
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</body>
+</html>
