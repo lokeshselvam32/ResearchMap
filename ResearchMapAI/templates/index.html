@@ -3,53 +3,238 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Chat with ResearchMap AI or search scholarly literature and build a research map.">
-  <title>ResearchMap AI | Chat and Literature Mapping</title>
+  <meta name="description" content="ResearchMate AI – Comprehensive Academic Research Analyst platform for structured literature discovery, data cleaning, multi-model synthesis, analytics, and academic reporting.">
+  <title>ResearchMate AI | Academic Research Analyst</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="/" aria-label="ResearchMap AI home">
-      <span>ResearchMap <span class="brand-ai">AI</span></span>
-    </a>
-    <span class="topbar-note">AI chat and literature mapping</span>
+    <div class="topbar-left">
+      <button id="history-toggle" class="icon-button" type="button" aria-label="Toggle workspace sidebar" aria-expanded="true">☰</button>
+      <a class="brand" href="/" aria-label="ResearchMate AI home">
+        <span>ResearchMate <span class="brand-ai">AI</span></span>
+      </a>
+      <span class="topbar-badge">Academic Research Analyst</span>
+    </div>
+    <div class="topbar-right">
+      <span id="workflow-pill" class="topbar-note">0 papers · Ready</span>
+      <button id="auth-open-button" class="button-secondary auth-trigger" type="button">Sign in</button>
+      <div id="user-menu" class="user-menu hidden">
+        <span id="user-badge" class="user-badge"></span>
+        <button id="logout-button" class="button-secondary auth-trigger" type="button">Sign out</button>
+      </div>
+    </div>
   </header>
 
-  <main>
-    <div id="chat-feed" class="chat-feed">
-      <section id="welcome" class="welcome">
-        <div class="assistant-avatar" aria-hidden="true">✦</div>
-        <div class="welcome-copy">
-          <p class="eyebrow">RESEARCHMAP AI</p>
-          <h1>What can I help with?</h1>
-          <p class="hero-copy">Chat with me about everyday questions, or search scholarly papers and build a literature map.</p>
-          <div class="topic-chips" aria-label="Example research topics">
-            <button type="button" class="topic-chip" data-action="chat">What can you do?</button>
-            <button type="button" class="topic-chip" data-action="research">Climate change adaptation</button>
-            <button type="button" class="topic-chip" data-action="research">AI in education</button>
-            <button type="button" class="topic-chip" data-action="research">Ancient Tamil trade</button>
+  <div class="app-shell">
+    <aside id="history-sidebar" class="history-sidebar" aria-label="Workspace navigation and saved history">
+      <div class="sidebar-header">
+        <button id="new-chat-button" class="button-secondary new-chat-btn" type="button">+ New research session</button>
+      </div>
+
+      <nav class="nav-menu" aria-label="Research workflow modules">
+        <p class="history-section-label">Analyst Workspace</p>
+        <button type="button" class="nav-item active" data-view="dashboard">Dashboard &amp; AI Chat</button>
+        <button type="button" class="nav-item" data-view="topic">1. Topic &amp; Objectives</button>
+        <button type="button" class="nav-item" data-view="discovery">2. Paper Discovery &amp; Cleaning</button>
+        <button type="button" class="nav-item" data-view="pdf">3. PDF Upload &amp; Processing</button>
+        <button type="button" class="nav-item" data-view="literature">4. Literature Review</button>
+        <button type="button" class="nav-item" data-view="comparative">5. Comparative Analysis</button>
+        <button type="button" class="nav-item" data-view="gaps">6. Research Gaps</button>
+        <button type="button" class="nav-item" data-view="analytics">7. Research Analytics</button>
+        <button type="button" class="nav-item" data-view="reports">8. Report Generation</button>
+      </nav>
+
+      <div class="sidebar-divider"></div>
+
+      <div id="history-guest" class="history-guest">
+        <p class="history-guest-title">Save your research history</p>
+        <p class="history-guest-copy">Use ResearchMate AI as a guest, or sign in to preserve chats and literature maps.</p>
+        <button id="sidebar-signin-button" class="button-primary" type="button">Sign in to save history</button>
+      </div>
+
+      <div id="history-list-wrap" class="history-list-wrap hidden">
+        <p class="history-section-label">Saved History</p>
+        <div id="history-list" class="history-list"></div>
+      </div>
+    </aside>
+
+    <main>
+      <div id="chat-feed" class="chat-feed">
+        <p id="global-status" class="status hidden" role="status"></p>
+
+        <!-- VIEW 0: DASHBOARD & AI CHAT -->
+        <section id="view-dashboard" class="view-section">
+          <div class="section-header">
+            <div>
+              <p class="eyebrow">DASHBOARD &amp; AI CHAT</p>
+              <h2>Research Analyst Workspace</h2>
+            </div>
+            <button type="button" class="button-secondary section-pdf-btn" data-section="dashboard">↓ Download Chat PDF</button>
           </div>
-        </div>
-      </section>
+          <div class="pipeline-bar" aria-label="Systematic research workflow">
+            <span class="pipeline-step active" data-step="topic">1. Research</span>
+            <span class="pipeline-arrow">→</span>
+            <span class="pipeline-step" data-step="collect">2. Collect</span>
+            <span class="pipeline-arrow">→</span>
+            <span class="pipeline-step" data-step="clean">3. Clean</span>
+            <span class="pipeline-arrow">→</span>
+            <span class="pipeline-step" data-step="analyze">4. Analyze</span>
+            <span class="pipeline-arrow">→</span>
+            <span class="pipeline-step" data-step="compare">5. Compare</span>
+            <span class="pipeline-arrow">→</span>
+            <span class="pipeline-step" data-step="interpret">6. Interpret</span>
+            <span class="pipeline-arrow">→</span>
+            <span class="pipeline-step" data-step="gaps">7. Gaps</span>
+            <span class="pipeline-arrow">→</span>
+            <span class="pipeline-step" data-step="report">8. Reports</span>
+          </div>
 
-      <section id="conversation" class="conversation hidden" aria-live="polite"></section>
+          <section id="welcome" class="welcome">
+            <div class="assistant-avatar" aria-hidden="true">✦</div>
+            <div class="welcome-copy">
+              <p class="eyebrow">RESEARCHMATE AI · ACADEMIC RESEARCH ANALYST</p>
+              <h1>Evidence-based academic research, end to end.</h1>
+              <p class="hero-copy">
+                Frame your research problem, collect &amp; clean papers across OpenAlex, Crossref, and Semantic Scholar,
+                upload PDFs, generate APA 7 literature tables, inspect analytics, and export PDF, DOCX, or CSV reports.
+              </p>
+              <div class="topic-chips" aria-label="Example research topics">
+                <button type="button" class="topic-chip" data-action="chat">What can you do?</button>
+                <button type="button" class="topic-chip" data-action="workflow">Machine learning in healthcare diagnostics</button>
+                <button type="button" class="topic-chip" data-action="workflow">Climate change adaptation</button>
+                <button type="button" class="topic-chip" data-action="workflow">Large language models in education</button>
+              </div>
+            </div>
+          </section>
 
-      <section id="workspace" class="workspace hidden" aria-live="polite">
-        <div class="user-turn">
-          <div class="user-bubble"><p id="results-title">Search results</p></div>
-          <span class="user-avatar" aria-label="You">Y</span>
-        </div>
-        <div class="assistant-turn">
-          <div class="assistant-avatar" aria-hidden="true">✦</div>
-          <div class="assistant-content">
+          <section id="conversation" class="conversation hidden" aria-live="polite"></section>
+
+          <div class="dashboard-cards">
+            <article class="panel">
+              <div class="panel-label"><span class="label-dot"></span> SYSTEMATIC WORKFLOW MODULES</div>
+              <p class="muted">Jump directly into any stage of your academic workflow:</p>
+              <div class="quick-grid">
+                <button type="button" class="quick-card" data-jump="topic">
+                  <strong>Topic &amp; Objectives</strong>
+                  <span>Define research problem, scope, RQs</span>
+                </button>
+                <button type="button" class="quick-card" data-jump="discovery">
+                  <strong>Multi-API Discovery</strong>
+                  <span>OpenAlex + Crossref + Semantic Scholar</span>
+                </button>
+                <button type="button" class="quick-card" data-jump="pdf">
+                  <strong>PDF Upload &amp; Parse</strong>
+                  <span>Extract sections &amp; metadata</span>
+                </button>
+                <button type="button" class="quick-card" data-jump="analytics">
+                  <strong>Research Analytics</strong>
+                  <span>Trends, methods &amp; descriptive stats</span>
+                </button>
+              </div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-label"><span class="label-dot blue"></span> 12 ESSENTIAL RESEARCH SKILLS &amp; QUALITY RULES</div>
+              <p class="muted">Every analysis enforces strict provenance, marks unavailable metadata as "Not reported", and separates evidence from AI interpretation.</p>
+              <details class="skills-details">
+                <summary>View 12 research skills &amp; academic quality standards</summary>
+                <div id="skills-grid" class="skills-grid"></div>
+                <ul id="quality-rules-list" class="gap-list"></ul>
+              </details>
+            </article>
+          </div>
+        </section>
+
+        <!-- VIEW 1: TOPIC & OBJECTIVES (MODULES 1 & 2) -->
+        <section id="view-topic" class="view-section hidden">
+          <div class="section-header">
+            <div>
+              <p class="eyebrow">MODULES 1 &amp; 2 · STEPS 1–2</p>
+              <h2>Research Problem &amp; Objectives</h2>
+              <p class="muted">Identify the research problem, domain, keywords, scope, objectives, and target research questions.</p>
+            </div>
+            <div class="export-actions">
+              <button type="button" class="button-secondary section-pdf-btn" data-section="topic">↓ Download PDF</button>
+              <button id="run-problem-btn" type="button" class="button-primary">Frame Problem &amp; Objectives ✦</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="inline-form">
+              <input id="problem-topic-input" type="text" maxlength="250" placeholder="Enter your academic research topic (e.g., Federated learning for medical imaging)…">
+              <button id="go-discover-btn" type="button" class="button-secondary">Collect Papers →</button>
+            </div>
+            <p id="problem-mode-note" class="muted" style="margin-top: 8px;"></p>
+          </div>
+
+          <div id="problem-results" class="analysis-grid hidden">
+            <article class="panel">
+              <div class="panel-label"><span class="label-dot"></span> DOMAIN &amp; KEYWORDS</div>
+              <p><strong>Academic Domain:</strong> <span id="prob-domain"></span></p>
+              <div id="prob-keywords" class="paper-badges"></div>
+            </article>
+            <article class="panel">
+              <div class="panel-label"><span class="label-dot blue"></span> SCOPE &amp; BOUNDARIES</div>
+              <p id="prob-scope"></p>
+              <ul id="prob-boundaries" class="gap-list"></ul>
+            </article>
+            <article class="panel overview-panel">
+              <div class="panel-label"><span class="label-dot coral"></span> RESEARCH PROBLEM STATEMENT</div>
+              <p id="prob-statement"></p>
+            </article>
+            <article class="panel">
+              <div class="panel-label"><span class="label-dot gold"></span> RESEARCH OBJECTIVES</div>
+              <p><strong>Primary Objective:</strong> <span id="prob-primary-obj"></span></p>
+              <ul id="prob-secondary-objs" class="gap-list"></ul>
+            </article>
+            <article class="panel">
+              <div class="panel-label"><span class="label-dot"></span> TARGET RESEARCH QUESTIONS</div>
+              <ul id="prob-questions" class="gap-list"></ul>
+            </article>
+          </div>
+        </section>
+
+        <!-- VIEW 2: PAPER DISCOVERY & CLEANING (MODULES 4 & 5) -->
+        <section id="view-discovery" class="view-section hidden">
+          <section id="workspace" class="workspace">
             <div class="results-heading">
               <div>
-                <p class="eyebrow">RELATED LITERATURE</p>
-                <p id="results-meta" class="muted"></p>
+                <p class="eyebrow">MODULES 4 &amp; 5 · STEPS 3–4</p>
+                <h2 id="results-title">Academic Paper Discovery &amp; Cleaning</h2>
+                <p id="results-meta" class="muted">Search OpenAlex, Crossref, and Semantic Scholar, clean duplicates, and select papers for analysis.</p>
               </div>
-              <button id="analyze-button" class="button-primary" type="button" disabled>Map selected research <span aria-hidden="true">✦</span></button>
+              <div class="export-actions">
+                <button type="button" class="button-secondary section-pdf-btn" data-section="discovery">↓ Download PDF</button>
+                <button id="analyze-button" class="button-primary" type="button" disabled>Analyze selected papers ✦</button>
+              </div>
             </div>
+
+            <div class="panel discovery-controls">
+              <div class="source-toggles">
+                <label><input type="checkbox" name="source-api" value="openalex" checked> OpenAlex</label>
+                <label><input type="checkbox" name="source-api" value="crossref" checked> Crossref</label>
+                <label><input type="checkbox" name="source-api" value="semanticscholar" checked> Semantic Scholar</label>
+                <button id="collect-multi-btn" type="button" class="button-secondary">Collect &amp; Clean All Sources ⌕</button>
+              </div>
+              <div class="filter-bar">
+                <input id="filter-year-min" type="number" placeholder="Min year" min="1800" max="2030">
+                <input id="filter-year-max" type="number" placeholder="Max year" min="1800" max="2030">
+                <input id="filter-author" type="text" placeholder="Filter by author…">
+                <input id="filter-keyword" type="text" placeholder="Filter by title/domain…">
+                <label class="inline-check"><input id="filter-reliable" type="checkbox"> Reliable metadata only</label>
+                <button id="select-top-btn" type="button" class="button-secondary">Select top 15</button>
+                <button id="clear-select-btn" type="button" class="button-secondary">Clear</button>
+              </div>
+            </div>
+
+            <div id="cleaning-summary-banner" class="cleaning-banner hidden"></div>
             <p id="status" class="status hidden" role="status"></p>
+
             <div class="results-layout">
               <div class="results-column">
                 <div id="paper-list" class="paper-list"></div>
@@ -61,53 +246,132 @@
               </div>
               <aside class="selection-note">
                 <span class="note-icon">✦</span>
-                <h3>Build your literature map</h3>
-                <p>Select papers to explore. I’ll organize themes, summarize the collection, and highlight possible research gaps.</p>
-                <p class="note-small">Selection is kept across pages. Choose up to 50 papers for each analysis.</p>
-                <p class="note-small">The downloadable review targets about 30 pages when the source evidence supports that depth.</p>
-                <p class="note-small">AI-generated insights are starting points, not substitutes for reviewing the original research.</p>
+                <h3>Data Cleaning &amp; Selection</h3>
+                <p>Duplicates are removed by DOI and normalized title. Missing metadata is flagged automatically.</p>
+                <p class="note-small">Choose up to 50 papers (including uploaded PDFs) for multi-model academic analysis.</p>
+                <p class="note-small">Missing fields are marked "Not reported" to uphold strict academic integrity.</p>
               </aside>
             </div>
-          </div>
-        </div>
-      </section>
+          </section>
+        </section>
 
-      <section id="analysis" class="analysis hidden" aria-live="polite">
-        <div class="assistant-turn">
-          <div class="assistant-avatar" aria-hidden="true">✦</div>
-          <div class="assistant-content">
+        <!-- VIEW 3: PDF UPLOAD & PROCESSING (STEP 5) -->
+        <section id="view-pdf" class="view-section hidden">
+          <div class="section-header">
+            <div>
+              <p class="eyebrow">MODULE 4 · STEP 5</p>
+              <h2>PDF Upload &amp; Document Processing</h2>
+              <p class="muted">Upload academic PDFs to extract cleaned text, detect sections, and include them in your research corpus.</p>
+            </div>
+            <button type="button" class="button-secondary section-pdf-btn" data-section="pdf">↓ Download PDF</button>
+          </div>
+
+          <div class="panel upload-panel">
+            <input id="pdf-upload-input" type="file" accept=".pdf,application/pdf">
+            <button id="pdf-upload-btn" type="button" class="button-primary">Upload &amp; Extract PDF</button>
+            <p class="muted" style="margin-top: 8px;">Max 20 MB per PDF. Extracted papers are automatically added to your selected corpus.</p>
+          </div>
+
+          <div id="uploaded-pdfs-list" class="paper-list"></div>
+        </section>
+
+        <!-- VIEW 4: LITERATURE REVIEW (MODULE 3 & STEP 7) -->
+        <section id="view-literature" class="view-section hidden">
+          <div class="section-header">
+            <div>
+              <p class="eyebrow">MODULE 3 · STEPS 6–7</p>
+              <h2>Literature Review &amp; Summary Table</h2>
+              <p id="provider-status" class="muted">Run paper analysis to generate structured per-paper extraction, themes, and APA 7 references.</p>
+            </div>
+            <button type="button" class="button-secondary section-pdf-btn" data-section="literature">↓ Download PDF</button>
+          </div>
+
+          <article class="panel">
+            <div class="panel-label"><span class="label-dot"></span> STRUCTURED LITERATURE REVIEW TABLE</div>
+            <div class="table-wrap">
+              <table id="lit-review-table" class="academic-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Title &amp; Year</th>
+                    <th>Authors</th>
+                    <th>Objective</th>
+                    <th>Methodology</th>
+                    <th>Algorithms</th>
+                    <th>Datasets</th>
+                    <th>Results</th>
+                    <th>Limitations</th>
+                    <th>Source</th>
+                  </tr>
+                </thead>
+                <tbody id="lit-review-tbody">
+                  <tr><td colspan="10" class="muted">Select papers and click "Analyze selected papers" to populate this table.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-label"><span class="label-dot gold"></span> THEMATIC CLUSTERS</div>
+            <div id="categories" class="categories"></div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-label"><span class="label-dot blue"></span> APA 7 REFERENCES</div>
+            <ol id="apa7-references" class="gap-list"></ol>
+          </article>
+        </section>
+
+        <!-- VIEW 5: COMPARATIVE ANALYSIS (MODULES 6 & 7 + STEP 8) -->
+        <section id="view-comparative" class="view-section hidden">
+          <section id="analysis" class="analysis">
             <div class="analysis-heading">
               <div>
-                <p class="eyebrow">LITERATURE MAP</p>
-                <h2>Your research synthesis</h2>
-                <p class="muted">Generated from selected papers. Check claims against their sources.</p>
-                <p id="provider-status" class="muted"></p>
+                <p class="eyebrow">MODULES 6 &amp; 7 · STEP 8</p>
+                <h2>Comparative Analysis &amp; Patterns</h2>
+                <p class="muted">Compare methodologies, algorithms, datasets, patterns, timelines, and multi-model reviews.</p>
               </div>
-              <button id="pdf-button" type="button" class="button-secondary">↓ Download full report</button>
+              <button type="button" class="button-secondary section-pdf-btn" data-section="comparative">↓ Download PDF</button>
             </div>
+
             <div class="analysis-grid">
               <article class="panel overview-panel">
                 <div class="panel-label"><span class="label-dot"></span> RESEARCH OVERVIEW</div>
-                <p id="overview"></p>
+                <p id="overview">Run analysis on selected papers to populate the comparative synthesis.</p>
               </article>
+
+              <article class="panel comparison-panel">
+                <div class="panel-label"><span class="label-dot blue"></span> METHODOLOGY &amp; DATASET COMPARISON</div>
+                <p><strong>Methodology Comparison:</strong> <span id="comp-methods">Not reported</span></p>
+                <p><strong>Dataset Comparison:</strong> <span id="comp-datasets">Not reported</span></p>
+                <p id="comparison"></p>
+              </article>
+
               <article class="panel">
-                <div class="panel-label"><span class="label-dot gold"></span> LITERATURE THEMES</div>
-                <div id="categories" class="categories"></div>
+                <div class="panel-label"><span class="label-dot"></span> SIMILARITIES</div>
+                <ul id="comp-similarities" class="gap-list"></ul>
               </article>
+
+              <article class="panel">
+                <div class="panel-label"><span class="label-dot coral"></span> DIFFERENCES &amp; LIMITATIONS</div>
+                <ul id="comp-differences" class="gap-list"></ul>
+              </article>
+
+              <article class="panel">
+                <div class="panel-label"><span class="label-dot gold"></span> PATTERN IDENTIFICATION</div>
+                <p><strong>Frequent Methods:</strong> <span id="pat-methods">—</span></p>
+                <p><strong>Popular Algorithms:</strong> <span id="pat-algorithms">—</span></p>
+                <p><strong>Publication Trends:</strong> <span id="pat-trends">—</span></p>
+                <p><strong>Underexplored Areas:</strong> <span id="pat-underexplored">—</span></p>
+              </article>
+
               <article class="panel">
                 <div class="panel-label"><span class="label-dot blue"></span> RESEARCH TIMELINE</div>
                 <div id="timeline" class="timeline"></div>
               </article>
-              <article class="panel">
-                <div class="panel-label"><span class="label-dot coral"></span> POTENTIAL RESEARCH GAPS</div>
-                <ul id="gaps" class="gap-list"></ul>
-              </article>
-              <article class="panel comparison-panel">
-                <div class="panel-label"><span class="label-dot"></span> COMPARATIVE PERSPECTIVE</div>
-                <p id="comparison"></p>
-              </article>
+
               <article id="groq-comparison-panel" class="panel comparison-panel hidden">
-                <div class="panel-label"><span class="label-dot blue"></span> GEMINI + GROQ CROSS-CHECK</div>
+                <div class="panel-label"><span class="label-dot blue"></span> GROQ CROSS-CHECK</div>
                 <h3>Shared findings</h3>
                 <p id="groq-agreement"></p>
                 <h3>Differences and disagreements</h3>
@@ -119,8 +383,9 @@
                 <p><strong>Outlook basis:</strong> <span id="groq-outlook-basis"></span></p>
                 <p id="groq-forecast-confidence" class="muted"></p>
               </article>
+
               <article id="openrouter-comparison-panel" class="panel comparison-panel hidden">
-                <div class="panel-label"><span class="label-dot coral"></span> THREE-MODEL CONSENSUS</div>
+                <div class="panel-label"><span class="label-dot coral"></span> OPENROUTER THREE-MODEL CONSENSUS</div>
                 <h3>Shared findings</h3>
                 <p id="openrouter-agreement"></p>
                 <h3>Differences and disagreements</h3>
@@ -133,27 +398,154 @@
                 <p id="openrouter-forecast-confidence" class="muted"></p>
               </article>
             </div>
+          </section>
+        </section>
+
+        <!-- VIEW 6: RESEARCH GAPS & INTERPRETATION (MODULES 10 & 11 + STEP 9) -->
+        <section id="view-gaps" class="view-section hidden">
+          <div class="section-header">
+            <div>
+              <p class="eyebrow">MODULES 10 &amp; 11 · STEP 9</p>
+              <h2>Research Interpretation &amp; Candidate Gaps</h2>
+              <p class="muted">Every candidate gap is grounded in paper limitations and explicitly separates verified evidence from AI interpretation.</p>
+            </div>
+            <button type="button" class="button-secondary section-pdf-btn" data-section="gaps">↓ Download PDF</button>
           </div>
-        </div>
-      </section>
-    </div>
 
-    <div class="composer-dock">
-      <form id="search-form" class="search-form">
-        <label class="sr-only" for="topic">Message ResearchMap AI</label>
-        <span class="search-icon" aria-hidden="true">⌕</span>
-        <input id="topic" name="message" maxlength="4000" placeholder="Message ResearchMap AI…" required>
-        <button id="send-button" type="submit" aria-label="Send message">Send <span aria-hidden="true">↑</span></button>
-        <button id="research-button" class="button-secondary" type="button" aria-label="Search scholarly literature">Map research <span aria-hidden="true">⌕</span></button>
+          <div class="panel evidence-banner">
+            <strong>Academic Integrity Guardrail:</strong>
+            <span id="evidence-vs-interpretation">Paper titles, authors, years, DOIs, and abstracts reflect retrieved source records; thematic groupings and candidate gaps are AI interpretations requiring primary-source verification.</span>
+          </div>
+
+          <article class="panel">
+            <div class="panel-label"><span class="label-dot blue"></span> PLAIN-LANGUAGE INTERPRETATION</div>
+            <p id="interp-summary">Run analysis to generate an accessible academic interpretation.</p>
+            <p id="interp-stats" class="muted"></p>
+          </article>
+
+          <article class="panel">
+            <div class="panel-label"><span class="label-dot coral"></span> CANDIDATE RESEARCH GAPS (WITH SUPPORTING REFERENCES)</div>
+            <div id="candidate-gaps-list" class="categories"></div>
+            <ul id="gaps" class="gap-list" style="margin-top: 12px;"></ul>
+          </article>
+
+          <article class="panel">
+            <div class="panel-label"><span class="label-dot"></span> FUTURE RESEARCH DIRECTIONS</div>
+            <ul id="future-recommendations" class="gap-list"></ul>
+          </article>
+        </section>
+
+        <!-- VIEW 7: RESEARCH ANALYTICS (MODULES 8 & 9 + STEP 10) -->
+        <section id="view-analytics" class="view-section hidden">
+          <div class="section-header">
+            <div>
+              <p class="eyebrow">MODULES 8 &amp; 9 · STEP 10</p>
+              <h2>Research Analytics &amp; Visualizations</h2>
+              <p class="muted">Descriptive statistics, publication trends, methodology comparisons, and domain distributions.</p>
+            </div>
+            <div class="export-actions">
+              <button type="button" class="button-secondary section-pdf-btn" data-section="analytics">↓ Download PDF</button>
+              <button id="refresh-analytics-btn" type="button" class="button-secondary">Refresh Analytics</button>
+            </div>
+          </div>
+
+          <div id="kpi-grid" class="kpi-grid">
+            <div class="kpi-card"><span class="kpi-label">Total Papers</span><strong id="kpi-total">0</strong></div>
+            <div class="kpi-card"><span class="kpi-label">Metadata Completeness</span><strong id="kpi-complete">0%</strong></div>
+            <div class="kpi-card"><span class="kpi-label">Total Citations</span><strong id="kpi-citations">0</strong></div>
+            <div class="kpi-card"><span class="kpi-label">Mean / Median Citations</span><strong id="kpi-mean-med">0 / 0</strong></div>
+            <div class="kpi-card"><span class="kpi-label">Publication Span</span><strong id="kpi-years">—</strong></div>
+          </div>
+
+          <div class="analysis-grid">
+            <article class="panel chart-panel">
+              <div class="panel-label"><span class="label-dot blue"></span> PUBLICATION TREND (LINE CHART)</div>
+              <canvas id="chart-trend" height="220"></canvas>
+            </article>
+            <article class="panel chart-panel">
+              <div class="panel-label"><span class="label-dot"></span> METHODOLOGY DISTRIBUTION (BAR CHART)</div>
+              <canvas id="chart-methods" height="220"></canvas>
+            </article>
+            <article class="panel chart-panel">
+              <div class="panel-label"><span class="label-dot gold"></span> RESEARCH DOMAINS / VENUES (PIE CHART)</div>
+              <canvas id="chart-domains" height="220"></canvas>
+            </article>
+            <article class="panel chart-panel">
+              <div class="panel-label"><span class="label-dot coral"></span> ALGORITHMS FREQUENCY (BAR CHART)</div>
+              <canvas id="chart-algorithms" height="220"></canvas>
+            </article>
+          </div>
+        </section>
+
+        <!-- VIEW 8: REPORT GENERATION (MODULE 12 + STEPS 11–12) -->
+        <section id="view-reports" class="view-section hidden">
+          <div class="section-header">
+            <div>
+              <p class="eyebrow">MODULE 12 · STEPS 11–12</p>
+              <h2>Academic Report Generation &amp; Export</h2>
+              <p class="muted">Export your structured 10-section academic report with APA 7 citations in PDF, DOCX, or CSV format.</p>
+            </div>
+            <div class="export-actions">
+              <button id="pdf-button" type="button" class="button-primary">↓ Export PDF Report</button>
+              <button id="docx-button" type="button" class="button-secondary">↓ Export DOCX Report</button>
+              <button id="csv-button" type="button" class="button-secondary">↓ Export CSV Dataset</button>
+            </div>
+          </div>
+
+          <div id="report-preview" class="panel">
+            <div class="panel-label"><span class="label-dot"></span> REPORT OUTLINE PREVIEW</div>
+            <p class="muted">Collect papers and run analysis to preview and export your academic report.</p>
+            <ol id="report-outline-list" class="gap-list">
+              <li>Introduction &amp; Field Overview</li>
+              <li>Research Problem Statement</li>
+              <li>Research Objectives &amp; Target Questions</li>
+              <li>Literature Review &amp; Structured Summary Table</li>
+              <li>Research Methodology &amp; Data Cleaning Report</li>
+              <li>Comparative Analysis &amp; Multi-Model Cross-Check</li>
+              <li>Candidate Research Gaps (Cited &amp; Bounded)</li>
+              <li>Findings &amp; Statistical Analytics</li>
+              <li>Conclusion &amp; Future Research Recommendations</li>
+              <li>References (APA 7th Edition with DOI links)</li>
+            </ol>
+          </div>
+        </section>
+      </div>
+
+      <div class="composer-dock">
+        <form id="search-form" class="search-form">
+          <label class="sr-only" for="topic">Message ResearchMate AI or enter a research topic</label>
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <input id="topic" name="message" maxlength="4000" placeholder="Ask ResearchMate AI or enter a research topic…" required>
+          <button id="send-button" type="submit" aria-label="Send message">Send <span aria-hidden="true">↑</span></button>
+          <button id="research-button" class="button-secondary" type="button" aria-label="Discover scholarly literature">Discover papers <span aria-hidden="true">⌕</span></button>
+        </form>
+        <p class="search-hint">Chat normally with Send, or launch academic discovery across OpenAlex, Crossref &amp; Semantic Scholar.</p>
+      </div>
+    </main>
+  </div>
+
+  <div id="auth-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="auth-modal-title">Sign in to ResearchMate AI</h2>
+        <button id="auth-close-button" class="icon-button" type="button" aria-label="Close">✕</button>
+      </div>
+      <p class="modal-subtitle">Optional: sign in to preserve your chat and academic research history.</p>
+      <form id="auth-form" class="auth-form">
+        <label class="auth-label" for="auth-username">Username</label>
+        <input id="auth-username" name="username" type="text" minlength="2" maxlength="40" required autocomplete="username">
+        <label class="auth-label" for="auth-password">Password</label>
+        <input id="auth-password" name="password" type="password" minlength="4" required autocomplete="current-password">
+        <p id="auth-error" class="status error hidden" role="alert"></p>
+        <button id="auth-submit-button" class="button-primary" type="submit">Sign in</button>
       </form>
-      <p class="search-hint">Send a message to chat, or choose Map research to search scholarly papers · Up to 100 results</p>
+      <p class="auth-switch">
+        <span id="auth-switch-text">Don't have an account?</span>
+        <button id="auth-switch-button" class="link-button" type="button">Create one</button>
+      </p>
     </div>
-  </main>
+  </div>
 
-  <footer>
-    <span>ResearchMap AI</span>
-    <span>Research discovery for the past, powered by responsible AI</span>
-  </footer>
   <script src="{{ url_for('static', filename='app.js') }}" defer></script>
 </body>
 </html>
